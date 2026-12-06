@@ -922,7 +922,11 @@ class StreamScreenViewModel @Inject constructor(
                     val debridPreferences = latestDebridStreamPreferences
                     withContext(Dispatchers.Default) {
                         com.nuvio.tv.core.player.serverFirstPick(allStreams, serverFirstNames) { own ->
-                            AutoPlaySelection.select(streams = own, inputs = autoPlayInputs, debridStreamPreferences = debridPreferences)
+                            AutoPlaySelection.select(
+                                streams = own,
+                                inputs = autoPlayInputs.allowing(serverFirstNames),
+                                debridStreamPreferences = debridPreferences
+                            )
                         }
                     }.takeUnless { resolvedAutoPlayTarget || autoPlayHandledForSession }
                 } else null
@@ -2913,7 +2917,10 @@ class StreamScreenViewModel @Inject constructor(
                     )
                 }
                 // Download subtitle files to local cache and convert to content:// URIs
-                subtitleFileCache.cacheSubtitles(inputs)
+                subtitleFileCache.cacheSubtitles(
+                    inputs,
+                    episode?.let { com.nuvio.tv.core.player.SubtitleEpisode(season = season, episode = it) },
+                )
             }
         } catch (cancellation: CancellationException) {
             throw cancellation

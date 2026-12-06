@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.player
 
 import com.nuvio.tv.core.player.thumbnail.NextEpisodeThumbs
+import com.nuvio.tv.core.util.isEpisodeFlaggedUnavailable
 import com.nuvio.tv.core.player.thumbnail.SeekThumbMode
 import com.nuvio.tv.core.player.thumbnail.SeekThumbnailPreferences
 import com.nuvio.tv.core.player.thumbnail.ThumbSource
@@ -702,7 +703,7 @@ internal fun PlayerRuntimeController.evaluatePostPlayOverlayVisibility(positionM
     } else {
         val ne = state.nextEpisode
         val isUnplayable = !ne.hasAired ||
-            (ne.released.isNullOrBlank() && ne.available == false)
+            isEpisodeFlaggedUnavailable(ne.videoId, ne.available, ne.released)
         if (isUnplayable) return
 
         _uiState.update {
@@ -796,6 +797,8 @@ private fun SkipInterval.autoSkipKey(): String =
 
 internal fun PlayerRuntimeController.tryShowParentalGuide() {
     val state = _uiState.value
+    if (!state.isPlaying || state.playbackEnded) return
+    if (isUsingMpvEngine() && (!hasRenderedFirstFrame || state.isBuffering)) return
     if (!state.parentalGuideHasShown && state.parentalWarnings.isNotEmpty() && !playbackStartedForParentalGuide) {
         playbackStartedForParentalGuide = true
         _uiState.update { it.copy(showParentalGuide = true, parentalGuideHasShown = true) }

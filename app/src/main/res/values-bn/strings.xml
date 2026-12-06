@@ -703,7 +703,7 @@
     <string name="playback_loading_overlay_sub">প্রথম ভিডিও ফ্রেম প্রদর্শিত না হওয়া পর্যন্ত লোডিং স্ক্রীন দেখান।</string>
     <string name="playback_pause_overlay">পজ ওভারলে</string>
     <string name="playback_pause_overlay_sub">পজ করার ৫ সেকেন্ড পর বিস্তারিত ওভারলে দেখান।</string>
-    <string name="playback_show_clock_sub">কন্ট্রোল দৃশ্যমান থাকা অবস্থায় বর্তমান সময় এবং শেষের সময় দেখান।</string>
+    <string name="playback_show_clock_sub">কন্ট্রোল দৃশ্যমান থাকা অবস্থায় বর্তমান সময় এবং শেষের সময় দেখান, আর পজ স্ক্রিনে ঘড়ি দেখান।</string>
     <string name="playback_osd_clock">OSD ঘড়ি</string>
     <string name="playback_skip_intro">ইন্ট্রো স্কিপ করুন</string>
     <string name="playback_skip_intro_sub">ইন্ট্রো এবং রিক্যাপ শনাক্ত করতে introdb.app ব্যবহার করুন।</string>
@@ -1833,7 +1833,6 @@
     <string name="subtitle_dialog_title">সাবটাইটেল</string>
     <string name="subtitle_no_builtin">কোনো বিল্ট-ইন সাবটাইটেল উপলব্ধ নেই</string>
     <string name="subtitle_loading_addon">অ্যাডন থেকে সাবটাইটেল লোড করা হচ্ছে…</string>
-    <string name="subtitle_no_addon">কোনো অ্যাডন সাবটাইটেল উপলব্ধ নেই</string>
     <string name="subtitle_text_color">টেক্সট কালার</string>
     <string name="subtitle_outline_color">আউটলাইনের রঙ</string>
     <string name="subtitle_reset_defaults">ডিফল্ট রিসেট করুন</string>

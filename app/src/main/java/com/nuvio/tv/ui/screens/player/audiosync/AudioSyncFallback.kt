@@ -13,6 +13,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.extractor.DefaultExtractorsFactory
+import com.nuvio.tv.core.player.AviTrackFormatExtractorsFactory
 import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.text.CuesWithTiming
 import com.nuvio.tv.domain.model.Subtitle
@@ -33,6 +34,7 @@ import com.nuvio.tv.ui.screens.player.autosync.AutoSyncSyncedSubtitle
 import com.nuvio.tv.ui.screens.player.commitPreparedSidecarSubtitle
 import com.nuvio.tv.ui.screens.player.currentSidecarGenerationFor
 import com.nuvio.tv.ui.screens.player.parseSidecarTimedCuesRobust
+import com.nuvio.tv.ui.screens.player.playingSubtitleEpisode
 import com.nuvio.tv.ui.screens.player.rememberAddonSubtitleSelection
 import com.nuvio.tv.ui.screens.player.setSubtitleDelayMs
 import com.nuvio.tv.ui.screens.player.audiosync.asr.AsrModel
@@ -128,7 +130,7 @@ internal class AudioSyncFallback private constructor(
             forSourceKey = sourceUrl,
             url = sourceUrl,
             dataSourceFactory = PlayerPlaybackNetworking.createDataSourceFactory(appContext, runtime.currentHeaders),
-            extractorsFactory = DefaultExtractorsFactory(),
+            extractorsFactory = AviTrackFormatExtractorsFactory(DefaultExtractorsFactory()),
             localEngine = runtime._uiState.value.isTorrentStream || isLoopback(sourceUrl),
         )
         if (player != null) {
@@ -163,7 +165,7 @@ internal class AudioSyncFallback private constructor(
             armed = true
             val type = runtime.contentType
             val videoId = runtime.videoId
-            if (!type.isNullOrBlank() && !videoId.isNullOrBlank()) controller.setContent(type, videoId)
+            if (!type.isNullOrBlank() && !videoId.isNullOrBlank()) controller.setContent(type, videoId, runtime.playingSubtitleEpisode())
         }
         // As on the phone, subtitles listed after AutoSync started join the search too.
         candidatesJob = scope.launch {
@@ -267,7 +269,11 @@ internal class AudioSyncFallback private constructor(
     private suspend fun downloadCues(url: String, headers: Map<String, String>): List<CuesWithTiming> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val body = AutomaticSubtitleSync.downloadSubtitleBody(url = url, headers = headers)
+                val body = AutomaticSubtitleSync.downloadSubtitleBody(
+                    url = url,
+                    headers = headers,
+                    episode = runtime.playingSubtitleEpisode(),
+                )
                 parseSidecarTimedCuesRobust(body, url).cues
             }.getOrDefault(emptyList())
         }
