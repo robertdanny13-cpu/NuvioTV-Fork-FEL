@@ -36,7 +36,7 @@ jobs:
       VARIANT: ${{ inputs.variant }}
       # Version of the original NuvioTV this build is based on (shown in the app as <this>-fel.<run>). Bump it
       # whenever the branch is synced with a new upstream version.
-      UPSTREAM_VERSION: 1.2.0-beta.4
+      UPSTREAM_VERSION: 1.2.0-beta.6
 
     steps:
       - name: Checkout
@@ -105,7 +105,7 @@ jobs:
             -PnuvioAppLabel="Nuvio FEL" \
             -PnuvioAbis=armeabi-v7a \
             -PfelVersionName="${UPSTREAM_VERSION}-fel.${GITHUB_RUN_NUMBER}" \
-            -PfelVersionCode="$((1083 + GITHUB_RUN_NUMBER))" \
+            -PfelVersionCode="$((1085 + GITHUB_RUN_NUMBER))" \
             --stacktrace
 
       - name: List the APKs
