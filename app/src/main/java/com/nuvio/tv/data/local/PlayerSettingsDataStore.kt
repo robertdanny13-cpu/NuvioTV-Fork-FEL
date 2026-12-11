@@ -376,7 +376,6 @@ data class PlayerSettings(
     /** Fire TV Cube 3 native Dolby Vision Profile 7 FEL/MEL (needs the Fire TV AV Magisk module). */
     val fireTvFelEnabled: Boolean = true,
     /** Run the FEL enhancement-layer and composition threads at a lower priority (audio first). */
-    val fireTvFelLowPriority: Boolean = false,
     /**
      * Chapters on the progress bar and in the chapters panel, for both engines. ExoPlayer reads
      * Matroska chapters itself over HTTP; mpv lists them. Chapters still feed skip intro when off.
@@ -735,7 +734,6 @@ class PlayerSettingsDataStore @Inject constructor(
     private val dv7LibdoviModeOverrideKey = intPreferencesKey("dv7_libdovi_mode_override")
     private val stripHdr10PlusSeiKey = booleanPreferencesKey("strip_hdr10plus_sei")
     private val fireTvFelEnabledKey = booleanPreferencesKey("firetv_fel_enabled")
-    private val fireTvFelLowPriorityKey = booleanPreferencesKey("firetv_fel_low_priority")
     private val exoChaptersEnabledKey = booleanPreferencesKey("exo_chapters_enabled")
     private val chapterTitleEnabledKey = booleanPreferencesKey("chapter_title_enabled")
     private val mpvHi10pGnextSoftwareFallbackEnabledKey =
@@ -1157,7 +1155,6 @@ class PlayerSettingsDataStore @Inject constructor(
                 dv7LibdoviModeOverride = (prefs[dv7LibdoviModeOverrideKey] ?: -1).coerceIn(-1, 4),
                 stripHdr10PlusSei = prefs[stripHdr10PlusSeiKey] ?: false,
                 fireTvFelEnabled = prefs[fireTvFelEnabledKey] ?: true,
-                fireTvFelLowPriority = prefs[fireTvFelLowPriorityKey] ?: false,
                 exoChaptersEnabled = prefs[exoChaptersEnabledKey] ?: false,
                 chapterTitleEnabled = prefs[chapterTitleEnabledKey] ?: true,
                 mpvHi10pGnextSoftwareFallbackEnabled =
@@ -1896,7 +1893,6 @@ class PlayerSettingsDataStore @Inject constructor(
     suspend fun setDv7HandlingMode(mode: Dv7HandlingMode) { store().edit { it[dv7HandlingModeKey] = mode.name } }
     suspend fun setDv7LibdoviModeOverride(mode: Int) { store().edit { it[dv7LibdoviModeOverrideKey] = mode.coerceIn(-1, 4) } }
     suspend fun setStripHdr10PlusSei(enabled: Boolean) { store().edit { it[stripHdr10PlusSeiKey] = enabled } }
-    suspend fun setFireTvFelLowPriority(enabled: Boolean) { store().edit { it[fireTvFelLowPriorityKey] = enabled } }
     suspend fun setFireTvFelEnabled(enabled: Boolean) { store().edit { it[fireTvFelEnabledKey] = enabled } }
     suspend fun setExoChaptersEnabled(enabled: Boolean) { store().edit { it[exoChaptersEnabledKey] = enabled } }
     suspend fun setChapterTitleEnabled(enabled: Boolean) { store().edit { it[chapterTitleEnabledKey] = enabled } }

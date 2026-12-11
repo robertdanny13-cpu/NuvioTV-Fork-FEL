@@ -72,19 +72,6 @@ object FireTvFel {
         return match.groupValues[2].toIntOrNull() == 7
     }
 
-    /**
-     * Lets the FEL worker threads (enhancement-layer decoder and GPU composition) run at a lower priority so the
-     * audio path keeps its turn; applies to sessions opened afterwards.
-     */
-    fun setWorkerPriority(low: Boolean) {
-        if (!loaded) return
-        runCatching { nativeSetThreadNice(if (low) LOW_PRIORITY_NICE else DEFAULT_PRIORITY) }
-            .onFailure { Log.w(TAG, "worker priority not applied: ${it.message}") }
-    }
-
-    const val LOW_PRIORITY_NICE = 10
-    const val DEFAULT_PRIORITY = Int.MIN_VALUE
-
     external fun nativeAvailable(): Boolean
 
     external fun nativeSetThreadNice(nice: Int)
