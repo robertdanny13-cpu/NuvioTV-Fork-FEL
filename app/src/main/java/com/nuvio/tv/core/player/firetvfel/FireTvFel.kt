@@ -39,6 +39,23 @@ object FireTvFel {
         internal set
 
     /** True while a Profile 7 session is feeding the Dolby Vision decoder (FEL or MEL); read by the stats overlay. */
+    /** 0 not known yet, 1 MEL, 2 FEL (from dvfelplay's classification of the open session). */
+    @Volatile
+    var elType: Int = 0
+        internal set
+
+    /**
+     * RPU levels sampled at the decoder input: [cm, srcMinPq, srcMaxPq, l1Min, l1Max, l1Avg, l5L, l5R, l5T, l5B,
+     * l6MinX10000, l6MaxNits, l6Cll, l6Fall]; metadata blocks that are absent read as negative numbers.
+     */
+    @Volatile
+    var latestLevels: IntArray? = null
+        internal set
+
+    /** The stats overlay asks for a fresh sample; the next access unit fills [latestLevels]. */
+    @Volatile
+    var levelsRequested: Boolean = false
+
     @Volatile
     var p7SessionOpen: Boolean = false
         internal set
@@ -55,16 +72,33 @@ object FireTvFel {
         return match.groupValues[2].toIntOrNull() == 7
     }
 
+    /**
+     * Lets the FEL worker threads (enhancement-layer decoder and GPU composition) run at a lower priority so the
+     * audio path keeps its turn; applies to sessions opened afterwards.
+     */
+    fun setWorkerPriority(low: Boolean) {
+        if (!loaded) return
+        runCatching { nativeSetThreadNice(if (low) LOW_PRIORITY_NICE else DEFAULT_PRIORITY) }
+            .onFailure { Log.w(TAG, "worker priority not applied: ${it.message}") }
+    }
+
+    const val LOW_PRIORITY_NICE = 10
+    const val DEFAULT_PRIORITY = Int.MIN_VALUE
+
     external fun nativeAvailable(): Boolean
+
+    external fun nativeSetThreadNice(nice: Int)
 
     external fun nativeCreate(width: Int, height: Int): Long
 
     /** Filters one access unit in place; returns the new size. Throws [IllegalStateException] on a bad stream. */
-    external fun nativePrepare(handle: Long, data: ByteBuffer, offset: Int, size: Int): Int
+    /** [levels]: optional 14-int snapshot of the RPU display-management levels (see [latestLevels]). */
+    external fun nativePrepare(handle: Long, data: ByteBuffer, offset: Int, size: Int, levels: IntArray?): Int
 
     external fun nativeIsFel(handle: Long): Boolean
 
-    external fun nativeCommit(handle: Long, pts: Long)
+    /** Returns the enhancement-layer type once known: 2 FEL, 1 MEL, 0 not yet. */
+    external fun nativeCommit(handle: Long, pts: Long): Int
 
     external fun nativeFlush(handle: Long)
 

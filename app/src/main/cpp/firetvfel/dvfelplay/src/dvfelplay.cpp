@@ -345,10 +345,15 @@ bool DumpFd(const std::string& path, int fd, size_t len, size_t size)
   return ok;
 }
 
-// the calling thread's nice value from PROP_NICE (unset: unchanged)
+// app-chosen nice value (dvfp_set_thread_nice); INT_MIN: fall back to PROP_NICE
+std::atomic<int> g_niceOverride{INT_MIN};
+
+// the calling thread's nice value from the app's choice or PROP_NICE (unset: unchanged)
 void SetThreadNice(const char* what)
 {
-  const int nice = PropInt(PROP_NICE, INT_MIN);
+  int nice = g_niceOverride.load();
+  if (nice == INT_MIN)
+    nice = PropInt(PROP_NICE, INT_MIN);
   if (nice == INT_MIN)
     return;
   const int r = setpriority(PRIO_PROCESS, gettid(), nice);
@@ -836,6 +841,11 @@ struct dvfp
   void GetStats(dvfp_stats& s) const;
   int64_t LeadNs() const;
   void SetDemo(int on) { m_demo = on ? 1 : 0; }
+
+  int ReadFilteredLevels(dvfp_rpu_levels* levels) const
+  {
+    return dvfp_read_rpu_levels(m_pendingRpu.data(), m_pendingRpu.size(), levels);
+  }
 
   int mode{DVFP_MODE_CONVERT};
 
@@ -2630,6 +2640,11 @@ static bool ModuleVersionAtLeast(const std::string& value, const std::string& mi
   return true;
 }
 
+void dvfp_set_thread_nice(int nice)
+{
+  g_niceOverride.store(nice);
+}
+
 int dvfp_available(void)
 {
   const std::string v = ReadLine("/sys/module/dvfel/version");
@@ -2638,6 +2653,39 @@ int dvfp_available(void)
     return !v.empty() && ModuleVersionAtLeast(v, MIN_MODULE_SC2) && access(DevicePath().c_str(), R_OK | W_OK) == 0;
   return !v.empty() && ModuleVersionAtLeast(v, MIN_MODULE) && access(DevicePath().c_str(), R_OK | W_OK) == 0 &&
          access(ION_DEV, R_OK) == 0;
+}
+
+int dvfp_read_rpu_levels(const uint8_t* nal, size_t size, dvfp_rpu_levels* levels)
+{
+  if (!levels || !nal || size < 2 || size > 65536 || NalType(nal) != 62)
+    return 0;
+  DoviRpuOpaque* rpu = dovi_parse_unspec62_nalu(nal, size);
+  if (!rpu)
+    return 0;
+  const DoviVdrDmData* dm = dovi_rpu_get_vdr_dm_data(rpu);
+  const bool valid = dm && !dm->compressed;
+  if (valid)
+  {
+    const auto& blocks = dm->dm_data;
+    const auto* l1 = blocks.level1;
+    const auto* l5 = blocks.level5;
+    const auto* l6 = blocks.level6;
+    *levels = {blocks.level254 ? 40 : 29, dm->source_min_pq, dm->source_max_pq,
+               l1 ? l1->min_pq : -1, l1 ? l1->max_pq : -1, l1 ? l1->avg_pq : -1,
+               l5 ? l5->active_area_left_offset : -1, l5 ? l5->active_area_right_offset : -1,
+               l5 ? l5->active_area_top_offset : -1, l5 ? l5->active_area_bottom_offset : -1,
+               l6 ? l6->min_display_mastering_luminance : -1, l6 ? l6->max_display_mastering_luminance : -1,
+               l6 ? l6->max_content_light_level : -1, l6 ? l6->max_frame_average_light_level : -1};
+  }
+  if (dm)
+    dovi_rpu_free_vdr_dm_data(dm);
+  dovi_rpu_free(rpu);
+  return valid;
+}
+
+int dvfp_read_filtered_levels(const dvfp* h, dvfp_rpu_levels* levels)
+{
+  return h && h->ReadFilteredLevels(levels);
 }
 
 int dvfp_probe(const uint8_t* au, size_t size, struct dvfp_rpu_info* info)

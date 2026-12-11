@@ -80,10 +80,16 @@ internal class NativeFelSession(width: Int, height: Int) {
 
     fun prepare(data: ByteBuffer, offset: Int, size: Int): Int {
         if (handle == 0L) throw FireTvFelException("Fire TV FEL session is closed")
+        val wantLevels = FireTvFel.levelsRequested
+        val levels = if (wantLevels) IntArray(14) else null
         val outputSize = try {
-            FireTvFel.nativePrepare(handle, data, offset, size)
+            FireTvFel.nativePrepare(handle, data, offset, size, levels)
         } catch (failure: IllegalStateException) {
             throw FireTvFelException(failure.message ?: "Fire TV FEL input failed", failure)
+        }
+        if (levels != null) {
+            FireTvFel.levelsRequested = false
+            if (levels[0] > 0) FireTvFel.latestLevels = levels
         }
         FireTvFel.p7SessionOpen = true
         if (!felReported && FireTvFel.nativeIsFel(handle)) {
@@ -94,7 +100,9 @@ internal class NativeFelSession(width: Int, height: Int) {
     }
 
     fun commit(pts: Long) {
-        if (handle != 0L) FireTvFel.nativeCommit(handle, pts)
+        if (handle == 0L) return
+        val type = FireTvFel.nativeCommit(handle, pts)
+        if (type != 0 && FireTvFel.elType != type) FireTvFel.elType = type
     }
 
     fun flush() {
@@ -107,6 +115,9 @@ internal class NativeFelSession(width: Int, height: Int) {
         felReported = false
         FireTvFel.felSessionActive = false
         FireTvFel.p7SessionOpen = false
+        FireTvFel.elType = 0
+        FireTvFel.latestLevels = null
+        FireTvFel.levelsRequested = false
     }
 }
 

@@ -256,6 +256,10 @@ class PlaybackSettingsViewModel @Inject constructor(
         playerSettingsDataStore.setDv7LibdoviModeOverride(mode)
     }
 
+    suspend fun setFireTvFelLowPriority(enabled: Boolean) {
+        playerSettingsDataStore.setFireTvFelLowPriority(enabled)
+    }
+
     suspend fun setFireTvFelEnabled(enabled: Boolean) {
         playerSettingsDataStore.setFireTvFelEnabled(enabled)
     }

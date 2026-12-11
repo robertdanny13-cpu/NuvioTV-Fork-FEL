@@ -303,11 +303,13 @@ private class DebugStatsSampler(context: Context) {
                 val profile = dvMatch.groupValues[1].toInt()
                 val level = dvMatch.groupValues[2]
                 val text = if (profile == 7) {
-                    val fel = com.nuvio.tv.core.player.firetvfel.FireTvFel.felSessionActive
+                    val el = com.nuvio.tv.core.player.firetvfel.FireTvFel.elType
+                    val fel = el == 2 || com.nuvio.tv.core.player.firetvfel.FireTvFel.felSessionActive
                     val open = com.nuvio.tv.core.player.firetvfel.FireTvFel.p7SessionOpen
                     when {
                         fel -> "P7.$level FEL, native: RPU + BL + EL"
-                        open -> "P7.$level MEL, native: RPU + BL (no EL layer)"
+                        el == 1 -> "P7.$level MEL, native: RPU + BL (no EL layer)"
+                        open -> "P7.$level, native session open (layer not classified yet)"
                         com.nuvio.tv.core.player.firetvfel.FireTvFel.available() -> "P7.$level, native FEL off or fallback"
                         else -> "P7.$level"
                     }
@@ -315,6 +317,7 @@ private class DebugStatsSampler(context: Context) {
                     "P$profile.$level"
                 }
                 add(DebugStat("dv", text))
+                if (profile == 7 && com.nuvio.tv.core.player.firetvfel.FireTvFel.p7SessionOpen) addAll(rpuStats())
             }
         }
         val display = runCatching {
@@ -322,6 +325,21 @@ private class DebugStatsSampler(context: Context) {
                 .getDisplay(android.view.Display.DEFAULT_DISPLAY)?.refreshRate
         }.getOrNull()
         if (display != null && display > 0f) add(DebugStat("display", String.format(Locale.US, "%.3f Hz", display).replace(".000", "")))
+    }
+
+    /** RPU display-management levels sampled at the decoder input (as in Wholphin FEL's player information). */
+    private fun rpuStats(): List<DebugStat> {
+        val fel = com.nuvio.tv.core.player.firetvfel.FireTvFel
+        fel.levelsRequested = true // the next access unit refreshes the sample
+        val s = fel.latestLevels ?: return emptyList()
+        return buildList {
+            add(DebugStat("rpu", "${if (s[0] == 40) "CM 4.0" else "CM 2.9"}, source PQ ${s[1]} / ${s[2]}"))
+            if (s[3] >= 0) add(DebugStat("rpu L1", "min ${s[3]} / max ${s[4]} / avg ${s[5]} PQ"))
+            if (s[6] >= 0) add(DebugStat("rpu L5", "L ${s[6]} R ${s[7]} T ${s[8]} B ${s[9]} px"))
+            if (s[10] >= 0) {
+                add(DebugStat("rpu L6", String.format(Locale.US, "%.4f / %d nits, CLL %d / FALL %d", s[10] / 10000.0, s[11], s[12], s[13])))
+            }
+        }
     }
 
     private fun cpuStat(proc: ProcTimes?, elapsedSeconds: Double): DebugStat {

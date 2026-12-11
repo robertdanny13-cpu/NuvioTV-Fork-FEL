@@ -120,6 +120,13 @@ internal fun PlaybackVideoSection(
                 onToggle = { onUpdate { setFireTvFelEnabled(!settings.fireTvFelEnabled) } },
                 enabled = enabled
             )
+            SettingsToggleRow(
+                title = stringResource(R.string.firetv_fel_low_priority_title),
+                subtitle = stringResource(R.string.firetv_fel_low_priority_sub),
+                checked = settings.fireTvFelLowPriority,
+                onToggle = { onUpdate { setFireTvFelLowPriority(!settings.fireTvFelLowPriority) } },
+                enabled = enabled && settings.fireTvFelEnabled
+            )
         }
         SettingsToggleRow(
             title = stringResource(R.string.audio_dv7_preserve_mapping_title),
