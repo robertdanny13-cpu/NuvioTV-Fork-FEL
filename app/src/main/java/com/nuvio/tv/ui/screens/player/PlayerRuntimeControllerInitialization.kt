@@ -769,10 +769,6 @@ internal fun PlayerRuntimeController.initializePlayer(
             val nativeFelOnFireTv = nativeFelActive &&
                 com.nuvio.tv.core.player.firetvfel.NativeFelRoute.usesFireTvRoute(nativeFelDeviceBits)
             isNativeFelActiveForCurrentPlayback = nativeFelActive
-            if (nativeFelOnFireTv) {
-                // Worker-thread priority is read when the FEL session opens, i.e. after this point.
-                com.nuvio.tv.core.player.firetvfel.FireTvFel.setWorkerPriority(playerSettings.fireTvFelLowPriority)
-            }
             if (playerSettings.dv7HandlingMode == Dv7HandlingMode.NATIVE_FEL) {
                 Log.i(
                     PlayerRuntimeController.TAG,
@@ -4827,10 +4823,11 @@ internal val cappedPassthroughBufferSizeProvider =
 
 internal fun passthroughBufferCapBytes(encoding: Int): Int {
     return when (encoding) {
-        // Two MAT frames is ~80 ms of audio. On a Fire TV Cube with the FEL module the playback thread also runs the
-        // enhancement-layer work per access unit, so that margin is too thin (hundreds of underruns per film). Wholphin FEL
-        // and Felo leave the TrueHD buffer at Media3's default; eight frames (~320 ms) stays well inside the allocation budget.
-        C.ENCODING_DOLBY_TRUEHD -> if (com.nuvio.tv.core.player.firetvfel.FireTvFel.available()) 8 * 61_440 else 2 * 61_440
+        // Two MAT frames leave very little margin: on a Fire TV Cube with the FEL module the playback thread also runs the
+        // enhancement-layer work per access unit, and the track ran dry hundreds of times per film. There the buffer holds
+        // one second at TrueHD's peak rate (18 Mbit/s); how far it is filled is set by PassthroughWaterLevelPacer.
+        C.ENCODING_DOLBY_TRUEHD ->
+            if (com.nuvio.tv.core.player.firetvfel.FireTvFel.available()) 2_250_000 else 2 * 61_440
         C.ENCODING_DTS_HD, C.ENCODING_DTS_UHD_P2 -> 4 * 30_720
         C.ENCODING_DTS -> 16 * 2_012
         C.ENCODING_E_AC3, C.ENCODING_E_AC3_JOC -> 2 * 10_752

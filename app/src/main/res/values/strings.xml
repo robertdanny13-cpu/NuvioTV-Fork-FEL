@@ -4800,6 +4800,4 @@
     <string name="plugin_summary_stopped">%1$d stopped at the time limit</string>
     <string name="plugin_summary_running">%1$d still searching</string>
     <string name="plugin_breakdown_title">Plugin search</string>
-    <string name="firetv_fel_low_priority_title">Native FEL: lower thread priority (Fire TV Cube 3)</string>
-    <string name="firetv_fel_low_priority_sub">Runs the FEL enhancement-layer and composition threads at a lower priority so audio gets its turn first. Try it if TrueHD or DTS-HD passthrough drops out during FEL playback. Applies to the next playback start; too low can make the picture stutter.</string>
 </resources>

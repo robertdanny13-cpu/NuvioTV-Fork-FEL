@@ -122,7 +122,8 @@ internal class PassthroughWaterLevelPacer(
     fun writeAheadCeilingUs(): Long {
         if (iecPacked) return IEC_WRITE_AHEAD_US
         return if (sampleMimeType == MimeTypes.AUDIO_TRUEHD) {
-            TRUEHD_WRITE_AHEAD_US
+            // Cube with the FEL module: fill the (larger) TrueHD track to one second, as the IEC path does.
+            if (com.nuvio.tv.core.player.firetvfel.FireTvFel.available()) IEC_WRITE_AHEAD_US else TRUEHD_WRITE_AHEAD_US
         } else {
             MAX_WATER_LEVEL_US
         }

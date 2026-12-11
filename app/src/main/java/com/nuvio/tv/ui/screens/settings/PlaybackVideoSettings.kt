@@ -191,15 +191,6 @@ internal fun PlaybackVideoSection(
             onToggle = { onUpdate { setStripHdr10PlusSei(!settings.stripHdr10PlusSei) } },
             enabled = enabled
         )
-        if (com.nuvio.tv.core.player.firetvfel.FireTvFel.available()) {
-            SettingsToggleRow(
-                title = stringResource(R.string.firetv_fel_low_priority_title),
-                subtitle = stringResource(R.string.firetv_fel_low_priority_sub),
-                checked = settings.fireTvFelLowPriority,
-                onToggle = { onUpdate { setFireTvFelLowPriority(!settings.fireTvFelLowPriority) } },
-                enabled = enabled
-            )
-        }
         SettingsToggleRow(
             title = stringResource(R.string.audio_inject_hdr10_sei_title),
             subtitle = stringResource(R.string.audio_inject_hdr10_sei_sub),
