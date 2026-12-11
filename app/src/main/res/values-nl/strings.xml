@@ -4706,4 +4706,6 @@
     <string name="subtitle_style_ass_size">Grootte opgemaakte ondertitels</string>
     <string name="subtitle_style_ass_size_sub">ASS/SSA-ondertitels, die hun eigen lettertype en kleuren bepalen</string>
     <string name="subtitle_ass_style_note">Dit spoor bepaalt zijn eigen lettertype en kleuren. Alleen de grootte kan worden gewijzigd.</string>
+    <string name="firetv_fel_low_priority_title">Native FEL: lagere threadprioriteit (Fire TV Cube 3)</string>
+    <string name="firetv_fel_low_priority_sub">Laat de FEL-threads (enhancement layer en samenvoegen) met lagere prioriteit draaien zodat de audio eerst aan de beurt komt. Probeer dit bij drop-outs van TrueHD of DTS-HD tijdens FEL. Werkt bij de volgende start van het afspelen; te laag kan beeldhaperingen geven.</string>
 </resources>

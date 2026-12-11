@@ -345,10 +345,15 @@ bool DumpFd(const std::string& path, int fd, size_t len, size_t size)
   return ok;
 }
 
-// the calling thread's nice value from PROP_NICE (unset: unchanged)
+// app-chosen nice value (dvfp_set_thread_nice); INT_MIN: fall back to PROP_NICE
+std::atomic<int> g_niceOverride{INT_MIN};
+
+// the calling thread's nice value from the app's choice or PROP_NICE (unset: unchanged)
 void SetThreadNice(const char* what)
 {
-  const int nice = PropInt(PROP_NICE, INT_MIN);
+  int nice = g_niceOverride.load();
+  if (nice == INT_MIN)
+    nice = PropInt(PROP_NICE, INT_MIN);
   if (nice == INT_MIN)
     return;
   const int r = setpriority(PRIO_PROCESS, gettid(), nice);
@@ -2628,6 +2633,11 @@ static bool ModuleVersionAtLeast(const std::string& value, const std::string& mi
   for (unsigned i = 0; i < 4; ++i)
     if (parts[0][i] != parts[1][i]) return parts[0][i] > parts[1][i];
   return true;
+}
+
+void dvfp_set_thread_nice(int nice)
+{
+  g_niceOverride.store(nice);
 }
 
 int dvfp_available(void)

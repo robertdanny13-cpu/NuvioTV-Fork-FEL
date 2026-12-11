@@ -25,6 +25,12 @@ Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativeAvailable(JNIEnv *,
                                                                     jobject) {
   return dvfp_available() == 1;
 }
+extern "C" JNIEXPORT void JNICALL
+Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativeSetThreadNice(JNIEnv *,
+                                                                        jobject,
+                                                                        jint nice) {
+  dvfp_set_thread_nice(nice);
+}
 extern "C" JNIEXPORT jlong JNICALL
 Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativeCreate(JNIEnv *,
                                                                  jobject,

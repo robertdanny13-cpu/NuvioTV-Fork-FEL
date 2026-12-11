@@ -81,6 +81,8 @@ DVFP_EXPORT const char* dvfp_version(void);
  * are accessible
  */
 DVFP_EXPORT int dvfp_available(void);
+/* Nice value for the EL and GPU threads of sessions opened afterwards; INT_MIN keeps the system default. */
+DVFP_EXPORT void dvfp_set_thread_nice(int nice);
 /* the loaded kernel module version (empty string if none); returns buf */
 DVFP_EXPORT const char* dvfp_module_version(char* buf, size_t size);
 
