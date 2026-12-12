@@ -88,7 +88,7 @@ private val STATS_GROUP_BY_LABEL: Map<String, StatsGroup> = buildMap {
     put("Position", StatsGroup.PLAYBACK)
     listOf("Add-on", "Provider", "Server", "Source host", "File", "Size", "File bitrate")
         .forEach { put(it, StatsGroup.SOURCE) }
-    listOf("Video", "HDR", "V bitrate", "DV", "DV HDR", "DV CM", "DV levels", "DV L1", "DV L5", "Format",
+    listOf("Video", "HDR", "V bitrate", "DV", "DV HDR", "DV CM", "DV levels", "DV L1", "DV L5", "RPU", "RPU L1", "RPU L5", "RPU L6", "Format",
         "Decoder", "Dropped", "Frame lead", "Display", "Measured")
         .forEach { put(it, StatsGroup.VIDEO) }
     listOf("Audio", "A bitrate", "Underruns", "Route", "A jitter", "A filler", "A clock")
