@@ -606,6 +606,26 @@ class PlayerViewModel @Inject constructor(
             rows += StatsRow("DV", text)
         }
 
+        // RPU levels as dvfelplay reads them at the decoder input (native FEL only); asks for a fresh sample each refresh.
+        com.nuvio.tv.core.player.firetvfel.FireTvFel.let { fel ->
+            if (fel.felSessionActive || fel.elType != 0) {
+                fel.levelsRequested = true
+                fel.latestLevels?.let { s ->
+                    rows += StatsRow("RPU", "${if (s[0] == 40) "CM 4.0" else "CM 2.9"} · source PQ ${s[1]} / ${s[2]}")
+                    if (s[3] >= 0) rows += StatsRow("RPU L1", "min ${s[3]} / max ${s[4]} / avg ${s[5]} PQ")
+                    if (s[6] >= 0) rows += StatsRow("RPU L5", "L ${s[6]} R ${s[7]} T ${s[8]} B ${s[9]} px")
+                    if (s[10] >= 0) {
+                        rows += StatsRow(
+                            "RPU L6",
+                            java.util.Locale.US.let { loc ->
+                                String.format(loc, "%.4f / %d nits · CLL %d / FALL %d", s[10] / 10000.0, s[11], s[12], s[13])
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
         // DV source mastering metadata (static per stream), read from the
         // RPU. Gated on its own value rather than the DV-conversion line above,
         // so it also appears on strip/HDR10 paths where no source-profile line is

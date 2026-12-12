@@ -20,6 +20,13 @@ struct Session {
 static void fail(JNIEnv *env, const char *message) {
   env->ThrowNew(env->FindClass("java/lang/IllegalStateException"), message);
 }
+static void publishLevels(JNIEnv *env, jintArray dest, const dvfp_rpu_levels &s) {
+  const jint values[] = {s.cm_version, s.source_min, s.source_max, s.l1_min,
+                         s.l1_max,     s.l1_avg,     s.l5_left,    s.l5_right,
+                         s.l5_top,     s.l5_bottom,  s.l6_min,     s.l6_max,
+                         s.l6_cll,     s.l6_fall};
+  env->SetIntArrayRegion(dest, 0, sizeof(values) / sizeof(values[0]), values);
+}
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativeAvailable(JNIEnv *,
                                                                     jobject) {
@@ -40,7 +47,8 @@ Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativeCreate(JNIEnv *,
 }
 extern "C" JNIEXPORT jint JNICALL
 Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativePrepare(
-    JNIEnv *env, jobject, jlong ptr, jobject buffer, jint offset, jint size) {
+    JNIEnv *env, jobject, jlong ptr, jobject buffer, jint offset, jint size,
+    jintArray requestedLevels) {
   auto *s = reinterpret_cast<Session *>(ptr);
   auto *base = static_cast<uint8_t *>(env->GetDirectBufferAddress(buffer));
   auto cap = env->GetDirectBufferCapacity(buffer);
@@ -77,8 +85,14 @@ Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativePrepare(
         ANDROID_LOG_INFO, "NuvioFEL", "Original P7 %s, %dx%d; RPU preserved",
         s->fel ? "FEL hardware composition" : "MEL", s->width, s->height);
   }
-  if (!s->fel)
-    return firetvfel::stripEl(bytes, size);
+  dvfp_rpu_levels levels;
+  if (!s->fel) {
+    firetvfel::NalView rpu;
+    auto result = firetvfel::stripEl(bytes, size, requestedLevels ? &rpu : nullptr);
+    if (requestedLevels && dvfp_read_rpu_levels(rpu.data, rpu.size, &levels))
+      publishLevels(env, requestedLevels, levels);
+    return result;
+  }
   const uint8_t *out = nullptr;
   size_t outSize = 0;
   if (dvfp_filter(s->fel, bytes, size, &out, &outSize) != 0 || !out ||
@@ -87,6 +101,8 @@ Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativePrepare(
     fail(env, "FEL input filtering failed");
     return 0;
   }
+  if (requestedLevels && dvfp_read_filtered_levels(s->fel, &levels))
+    publishLevels(env, requestedLevels, levels);
   memmove(bytes, out, outSize);
   s->pending = true;
   return static_cast<jint>(outSize);
@@ -98,7 +114,8 @@ Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativeIsFel(JNIEnv *, jobject,
   auto *s = reinterpret_cast<Session *>(ptr);
   return s && s->fel ? JNI_TRUE : JNI_FALSE;
 }
-extern "C" JNIEXPORT void JNICALL
+// Returns the enhancement-layer type of the classified stream: 2 FEL, 1 MEL, 0 not known yet.
+extern "C" JNIEXPORT jint JNICALL
 Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativeCommit(JNIEnv *,
                                                                  jobject,
                                                                  jlong ptr,
@@ -108,6 +125,9 @@ Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativeCommit(JNIEnv *,
     dvfp_commit(s->fel, pts);
     s->pending = false;
   }
+  if (!s || !s->classified)
+    return 0;
+  return s->fel ? DVFP_EL_FEL : DVFP_EL_MEL;
 }
 extern "C" JNIEXPORT void JNICALL
 Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativeFlush(JNIEnv *,

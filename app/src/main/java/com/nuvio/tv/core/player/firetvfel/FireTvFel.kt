@@ -32,6 +32,23 @@ object FireTvFel {
      * True while a FEL session (not MEL) is open and composing the enhancement layer. Read by the stats overlay so
      * "RPU + BL + EL" is only claimed when the hardware path is actually running.
      */
+    /** 0 not known yet, 1 MEL, 2 FEL (dvfelplay's classification of the open session). */
+    @Volatile
+    var elType: Int = 0
+        internal set
+
+    /**
+     * RPU levels sampled at the decoder input: [cm, srcMinPq, srcMaxPq, l1Min, l1Max, l1Avg, l5L, l5R, l5T, l5B,
+     * l6MinX10000, l6MaxNits, l6Cll, l6Fall]; metadata blocks that are absent read as negative numbers.
+     */
+    @Volatile
+    var latestLevels: IntArray? = null
+        internal set
+
+    /** The stats overlay asks for a fresh sample; the next access unit fills [latestLevels]. */
+    @Volatile
+    var levelsRequested: Boolean = false
+
     @Volatile
     var felSessionActive: Boolean = false
         internal set
@@ -46,11 +63,13 @@ object FireTvFel {
     external fun nativeCreate(width: Int, height: Int): Long
 
     /** Filters one access unit in place; returns the new size. Throws [IllegalStateException] on a bad stream. */
-    external fun nativePrepare(handle: Long, data: ByteBuffer, offset: Int, size: Int): Int
+    /** [levels]: optional 14-int snapshot of the RPU display-management levels (see [latestLevels]). */
+    external fun nativePrepare(handle: Long, data: ByteBuffer, offset: Int, size: Int, levels: IntArray?): Int
 
     external fun nativeIsFel(handle: Long): Boolean
 
-    external fun nativeCommit(handle: Long, pts: Long)
+    /** Returns the enhancement-layer type once known: 2 FEL, 1 MEL, 0 not yet. */
+    external fun nativeCommit(handle: Long, pts: Long): Int
 
     external fun nativeFlush(handle: Long)
 
