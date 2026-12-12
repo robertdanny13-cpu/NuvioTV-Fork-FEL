@@ -19,7 +19,8 @@ struct NalView {
   const uint8_t *data = nullptr;
   size_t size = 0;
 };
-inline size_t stripEl(uint8_t *b, size_t n, NalView *rpu = nullptr) {
+// dropEos: also leave out end-of-sequence / end-of-bitstream NAL units (types 36, 37), see dvfelplay's Filter.
+inline size_t stripEl(uint8_t *b, size_t n, NalView *rpu = nullptr, bool dropEos = false) {
   size_t write = 0, begin = 0;
   while (begin < n) {
     size_t prefix = startCode(b, n, begin);
@@ -30,7 +31,8 @@ inline size_t stripEl(uint8_t *b, size_t n, NalView *rpu = nullptr) {
     size_t next = begin + prefix;
     while (next < n && !startCode(b, n, next))
       ++next;
-    if (begin + prefix + 2 <= next && ((b[begin + prefix] >> 1) & 63) != 63) {
+    const int type = begin + prefix + 2 <= next ? ((b[begin + prefix] >> 1) & 63) : -1;
+    if (begin + prefix + 2 <= next && type != 63 && !(dropEos && (type == 36 || type == 37))) {
       memmove(b + write, b + begin, next - begin);
       if (rpu && ((b[write + prefix] >> 1) & 63) == 62)
         *rpu = {b + write + prefix, next - begin - prefix};

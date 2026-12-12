@@ -915,6 +915,7 @@ private:
   // the filtered access unit and what belongs to it until commit/drop
   std::vector<uint8_t> m_out;
   std::vector<uint8_t> m_pendingRpu;
+  int m_eosDropped{0};
   std::vector<uint8_t> m_pendingEl;
   bool m_pendingCrcValid{false};
   uint32_t m_pendingCrc{0};
@@ -991,6 +992,17 @@ int dvfp::Filter(const uint8_t* in, size_t size, const uint8_t** out, size_t* ou
     const int type = n >= 2 ? NalType(nal) : -1;
     if (type == 36 || type == 37)
     {
+      // End of sequence / end of bitstream: a seamless-branching join carries one, the base layer decoder flushes on it and
+      // the Dolby Vision core then loses its pairing for a frame, switches to HDR and back (a few seconds of black on the
+      // display). The next picture opens a new sequence on its own, so the NAL unit is left out unless asked for
+      // (debug.dvfp.keep_eos 1).
+      static const bool keepEos = PropInt("debug.dvfp.keep_eos", 0) != 0;
+      if (!keepEos)
+      {
+        if (m_eosDropped++ < 5)
+          LOGI("end of sequence NAL unit (type %d) left out of the base layer", type);
+        return;
+      }
       if (tail == SIZE_MAX)
         tail = m_out.size();
     }
