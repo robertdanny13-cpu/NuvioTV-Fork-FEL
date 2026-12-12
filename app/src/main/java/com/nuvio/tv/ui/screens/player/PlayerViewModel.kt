@@ -611,7 +611,8 @@ class PlayerViewModel @Inject constructor(
             if (fel.felSessionActive || fel.elType != 0) {
                 fel.levelsRequested = true
                 fel.latestLevels?.let { s ->
-                    rows += StatsRow("RPU", "${if (s[0] == 40) "CM 4.0" else "CM 2.9"} · source PQ ${s[1]} / ${s[2]}")
+                    val ageMs = android.os.SystemClock.elapsedRealtime() - fel.latestLevelsAtMs
+                    rows += StatsRow("RPU", "${if (s[0] == 40) "CM 4.0" else "CM 2.9"} · source PQ ${s[1]} / ${s[2]} · sampled ${ageMs / 100 / 10.0} s ago")
                     if (s[3] >= 0) rows += StatsRow("RPU L1", "min ${s[3]} / max ${s[4]} / avg ${s[5]} PQ")
                     if (s[6] >= 0) rows += StatsRow("RPU L5", "L ${s[6]} R ${s[7]} T ${s[8]} B ${s[9]} px")
                     if (s[10] >= 0) {

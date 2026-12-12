@@ -45,6 +45,11 @@ object FireTvFel {
     var latestLevels: IntArray? = null
         internal set
 
+    /** [android.os.SystemClock.elapsedRealtime] of the access unit that produced [latestLevels]. */
+    @Volatile
+    var latestLevelsAtMs: Long = 0L
+        internal set
+
     /** The stats overlay asks for a fresh sample; the next access unit fills [latestLevels]. */
     @Volatile
     var levelsRequested: Boolean = false
