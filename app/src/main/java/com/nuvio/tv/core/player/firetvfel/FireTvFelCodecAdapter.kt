@@ -89,7 +89,13 @@ internal class NativeFelSession(width: Int, height: Int) {
         }
         if (levels != null) {
             FireTvFel.levelsRequested = false
-            if (levels[0] > 0) FireTvFel.latestLevels = levels
+            // A failed reading clears the sample instead of leaving an old one on screen.
+            if (levels[0] > 0) {
+                FireTvFel.latestLevels = levels
+                FireTvFel.latestLevelsAtMs = android.os.SystemClock.elapsedRealtime()
+            } else {
+                FireTvFel.latestLevels = null
+            }
         }
         FireTvFel.p7SessionOpen = true
         if (!felReported && FireTvFel.nativeIsFel(handle)) {

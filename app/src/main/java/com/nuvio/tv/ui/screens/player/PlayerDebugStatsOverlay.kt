@@ -333,7 +333,8 @@ private class DebugStatsSampler(context: Context) {
         fel.levelsRequested = true // the next access unit refreshes the sample
         val s = fel.latestLevels ?: return emptyList()
         return buildList {
-            add(DebugStat("rpu", "${if (s[0] == 40) "CM 4.0" else "CM 2.9"}, source PQ ${s[1]} / ${s[2]}"))
+            val ageMs = android.os.SystemClock.elapsedRealtime() - fel.latestLevelsAtMs
+            add(DebugStat("rpu", "${if (s[0] == 40) "CM 4.0" else "CM 2.9"}, source PQ ${s[1]} / ${s[2]}, sampled ${ageMs / 100 / 10.0} s ago"))
             if (s[3] >= 0) add(DebugStat("rpu L1", "min ${s[3]} / max ${s[4]} / avg ${s[5]} PQ"))
             if (s[6] >= 0) add(DebugStat("rpu L5", "L ${s[6]} R ${s[7]} T ${s[8]} B ${s[9]} px"))
             if (s[10] >= 0) {
