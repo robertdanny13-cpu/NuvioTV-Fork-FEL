@@ -6,6 +6,7 @@
 #include <cstring>
 #include <dvfelplay.h>
 #include <jni.h>
+#include <sys/system_properties.h>
 
 struct Session {
   int width, height;
@@ -88,7 +89,11 @@ Java_com_nuvio_tv_core_player_firetvfel_FireTvFel_nativePrepare(
   dvfp_rpu_levels levels;
   if (!s->fel) {
     firetvfel::NalView rpu;
-    auto result = firetvfel::stripEl(bytes, size, requestedLevels ? &rpu : nullptr);
+    static const bool dropEos = [] {
+      char v[PROP_VALUE_MAX] = {};
+      return !(__system_property_get("debug.dvfp.keep_eos", v) > 0 && v[0] == '1');
+    }();
+    auto result = firetvfel::stripEl(bytes, size, requestedLevels ? &rpu : nullptr, dropEos);
     if (requestedLevels && dvfp_read_rpu_levels(rpu.data, rpu.size, &levels))
       publishLevels(env, requestedLevels, levels);
     return result;
