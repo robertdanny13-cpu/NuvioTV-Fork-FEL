@@ -77,7 +77,19 @@ object FireTvFel {
         return match.groupValues[2].toIntOrNull() == 7
     }
 
+    /**
+     * Leaves the end-of-sequence NAL units of a seamless-branching join out of the base layer, so the Dolby Vision core
+     * does not switch to HDR and back there (a few seconds of black). On by default; applies to sessions opened afterwards.
+     */
+    fun setSeamlessBranchingFix(enabled: Boolean) {
+        if (!loaded) return
+        runCatching { nativeSetDropEos(enabled) }
+            .onFailure { Log.w(TAG, "seamless branching fix not applied: ${it.message}") }
+    }
+
     external fun nativeAvailable(): Boolean
+
+    external fun nativeSetDropEos(enabled: Boolean)
 
     external fun nativeSetThreadNice(nice: Int)
 

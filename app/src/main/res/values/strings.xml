@@ -3637,4 +3637,6 @@
     </plurals>
     <string name="firetv_fel_title">Native Dolby Vision FEL (Fire TV Cube 3)</string>
     <string name="firetv_fel_sub">Play Profile 7 FEL/MEL with its enhancement layer through the Fire TV AV Magisk module. Turns tunneling off for those streams. Off: Dolby Vision 7 follows the handling mode above.</string>
+    <string name="firetv_fel_seamless_fix_title">Native FEL: seamless branching fix</string>
+    <string name="firetv_fel_seamless_fix_sub">Leaves the end-of-sequence markers of seamless-branching joins out of the video, which stops the Dolby Vision black screen of a few seconds at those joins (some Blu-ray remuxes). Turn it off if you see picture glitches at such a join. Applies to the next playback start.</string>
 </resources>

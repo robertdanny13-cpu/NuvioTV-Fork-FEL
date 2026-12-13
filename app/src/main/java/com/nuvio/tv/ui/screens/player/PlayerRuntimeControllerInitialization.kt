@@ -384,6 +384,10 @@ internal fun PlayerRuntimeController.initializePlayer(
                 !fireTvFelDisabledStreamUrls.contains(url) &&
                 com.nuvio.tv.core.player.firetvfel.FireTvFel.available()
             isFireTvFelActiveForCurrentPlayback = fireTvFelActive
+            if (fireTvFelActive) {
+                // Read when the FEL session opens, i.e. after this point.
+                com.nuvio.tv.core.player.firetvfel.FireTvFel.setSeamlessBranchingFix(playerSettings.fireTvFelSeamlessFix)
+            }
             Log.i(PlayerRuntimeController.TAG, "DV7_FIRETV_FEL: active=$fireTvFelActive")
             when {
                 fireTvFelActive -> {
